@@ -450,6 +450,30 @@
   .overlay input,.overlay textarea,#buildcode{
     -webkit-user-select:text!important;user-select:text!important;
     -webkit-touch-callout:default!important}
+
+  /* v40 Boss HUD de-overlap: full state (boss+horde+many buffs+
+     distance markers) must not stack. Row2 = fx chips (left, capped)
+     + sysbtns (right); boss bar gets its own row below them; banner
+     sits below the boss bar and clear of the radar; diag shrinks. */
+  #fxbar{max-width:min(300px,34vw);max-height:42px;overflow:hidden}
+  #bossbar{top:calc(94px + env(safe-area-inset-top));width:min(440px,52vw)}
+  #banner{top:calc(128px + env(safe-area-inset-top));left:110px;right:110px}
+  #fxdetail{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));z-index:7}
+  #diag{max-width:46vw;opacity:.55}
+  @media(orientation:portrait){
+    #fxbar{max-width:52vw;max-height:64px}
+    #bossbar{top:calc(156px + env(safe-area-inset-top));width:min(440px,72vw)}
+    #minimapwrap{top:calc(196px + env(safe-area-inset-top))}
+    #banner{top:calc(192px + env(safe-area-inset-top));left:8px;right:112px}
+    #diag{max-width:92vw}
+  }
+  /* v40 result: big run-it-back first screen + daily rank line */
+  .againrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
+  .againbtn{font-size:19px!important;padding:14px 34px!important;border-radius:16px!important;
+    box-shadow:0 10px 30px rgba(56,189,248,.45)}
+  #dailyrank{font-size:16px;font-weight:900;color:var(--gold);margin:8px 0 2px}
+  #dailyrank:empty{display:none}
+  .result-sheet .row{position:static!important;background:none!important}
 </style>
 </head>
 <body>
@@ -491,7 +515,7 @@
 </div>
 
 <div id="screen"></div>
-<div id="diag">v39 booting…</div>
+<div id="diag">v40 booting…</div>
 
 <script>
 "use strict";
@@ -575,7 +599,7 @@ const expK = (rate,dt)=>1-Math.exp(-rate*dt);
    stopped, frozen canvas). This tiny readout + first-error capture
    means one screenshot identifies the failure: if the frame counter
    stops, the loop died; the error line says why. Remove once fixed. */
-const BUILD = "v39";
+const BUILD = "v40";
 let frameCount = 0, lastError = "", diagAt = 0;
 function noteError(where, err){
   const msg = (err && (err.message||err)) + "";
@@ -937,6 +961,16 @@ Object.assign(I18N.fr,{"menu.tag":"🧬 Ils fusionnent. Toi aussi. Même le boss
 Object.assign(I18N.de,{"menu.tag":"🧬 Sie fusionieren. Du auch. Sogar der Boss.","evo.next":"🧬 Noch {left} → Fusion {icon} {name}","evo.ready":"🧬 Materialien bereit — diese Wahl fusioniert {icon} {name}!","evo.tree":"🧬 Fusions-Evolutionsbaum — Materialien → Form","evo.owned":"Freigeschaltet","evo.locked":"Noch nicht","menu.seed":"🎲 Seed-Herausforderung","menu.seedPh":"Seed-Code z. B. SR-ABC123","menu.seedGo":"▶ Diesen Seed spielen","menu.seedSub":"Gleicher Seed = gleicher Schwarm + gleiche Drafts. Fordere einen Freund heraus!","result.seed":"🎲 Seed {code}","result.seedCopy":"📋 Seed kopieren","result.seedCopied":"Seed kopiert — schick ihn einem Freund!","menu.ghost":"👻 Geist-Rivale","menu.ghostOn":"An","menu.ghostOff":"Aus","result.ghost":"👻 Geist gespeichert — er läuft nächstes Mal mit","result.stems":"🎵 Lauf-BGM","result.stemsPlay":"▶ BGM rendern & abspielen","result.stemsDl":"⬇ WAV herunterladen","result.stemsBusy":"Rendern…","result.stemsDone":"🎵 BGM fertig — abspielen oder herunterladen","a11y.title":"♿ Barrierefreiheit","a11y.cb":"Farbenblind-Formen","a11y.shake":"Bildschirmwackeln","a11y.flash":"Blitzintensität","a11y.on":"An","a11y.off":"Aus","a11y.full":"Voll","a11y.half":"Halb","a11y.zero":"Aus","menu.howto":"ℹ️ Spielanleitung — tippen zum Aufklappen"});
 Object.assign(I18N.pt,{"menu.tag":"🧬 Eles se fundem. Você também. Até o chefão."});
 Object.assign(I18N.pt,{"evo.next":"🧬 Pegue {left} → funde {icon} {name}","evo.ready":"🧬 Materiais prontos — esta escolha funde {icon} {name}!","evo.tree":"🧬 Árvore de evolução — materiais → forma","evo.owned":"Desbloqueado","evo.locked":"Ainda não","menu.seed":"🎲 Desafio de semente","menu.seedPh":"Código semente ex. SR-ABC123","menu.seedGo":"▶ Jogar esta semente","menu.seedSub":"Mesma semente = mesma horda + mesmos drafts. Desafia um amigo!","result.seed":"🎲 Semente {code}","result.seedCopy":"📋 Copiar semente","result.seedCopied":"Semente copiada — envia a um amigo!","menu.ghost":"👻 Rival fantasma","menu.ghostOn":"Sim","menu.ghostOff":"Não","result.ghost":"👻 Fantasma guardado — corre contigo na próxima","result.stems":"🎵 BGM da partida","result.stemsPlay":"▶ Renderizar e tocar o BGM","result.stemsDl":"⬇ Baixar WAV","result.stemsBusy":"Renderizando…","result.stemsDone":"🎵 BGM pronto — toca ou baixa","a11y.title":"♿ Acessibilidade","a11y.cb":"Formas para daltonismo","a11y.shake":"Tremor de tela","a11y.flash":"Intensidade de flashes","a11y.on":"Sim","a11y.off":"Não","a11y.full":"Total","a11y.half":"Metade","a11y.zero":"Não","menu.howto":"ℹ️ Como jogar — toca para expandir"});
+
+/* v40 daily rank line (8 languages) */
+Object.assign(I18N.en,{"result.dailyRank":"📅 Daily board: #{rank} of {total} today"});
+Object.assign(I18N.zh,{"result.dailyRank":"📅 今日每日榜：第 {rank} 名 / 共 {total} 人"});
+Object.assign(I18N.ja,{"result.dailyRank":"📅 本日のデイリー順位：{total}人中 {rank}位"});
+Object.assign(I18N.ko,{"result.dailyRank":"📅 오늘 데일리 순위: {total}명 중 {rank}위"});
+Object.assign(I18N.es,{"result.dailyRank":"📅 Tabla diaria: #{rank} de {total} hoy"});
+Object.assign(I18N.fr,{"result.dailyRank":"📅 Classement du jour : n°{rank} sur {total}"});
+Object.assign(I18N.de,{"result.dailyRank":"📅 Tagesliste: Platz {rank} von {total}"});
+Object.assign(I18N.pt,{"result.dailyRank":"📅 Ranking diário: #{rank} de {total} hoje"});
 
 function t(key, vars){
   let s = (I18N[LANG] && I18N[LANG][key]) || I18N.en[key] || key;
@@ -2677,14 +2711,14 @@ function spawnLogicInner(dt){
   const openRamp = G.t<4 ? .35 : G.t<9 ? .65 : 1; /* v37 opening beat */
   const rate = Math.min(3.5, 1.38 + G.t/138) * (breathing?.22:1) * openRamp; // v31
   const batch = Math.min(4, 2 + Math.floor(G.t/70));         // per spawn tick
-  const floor = Math.min(36, 11 + G.t/12);                    // v31 keep pressure on big map
+  const floor = Math.min(G.t>180?44:36, 11 + G.t/12 + (G.t>180?8:0)); /* v40 */
   if(G.spawnCd<=0 && G.enemies.length<ENEMY_CAP){
     G.spawnCd = batch/rate * (!breathing && G.enemies.length<floor ? .55 : 1);
     for(let i=0;i<batch;i++) spawnEnemy(pickEnemyType());
   }
   if(!breathing) G.squadCd -= dt;                             // v27: squads hold in breather
   if(G.squadCd<=0 && !breathing){
-    G.squadCd = rand(15,20) * clamp(1.15-G.t/420,.62,1.15);  /* v31 */
+    G.squadCd = rand(15,20) * clamp(1.15-G.t/420,.62,1.15) * (G.t>180?.78:1);  /* v40 */
     const kinds = G.t<40 ? ["arc","line"]
       : ["arc","line","ring","arc","crossfire","battery","escort","arc"];
     spawnSquad(kinds[Math.floor(rng()*kinds.length)]);
@@ -2731,7 +2765,7 @@ function spawnLogicInner(dt){
   }
   if(!breathing) G.eliteCd -= dt;                             // v27: elites hold in breather
   if(G.eliteCd<=0 && !breathing){
-    G.eliteCd = rand(34,44);  /* v23 */
+    G.eliteCd = G.t>180 ? rand(25,33) : rand(34,44);  /* v40 */
     const e = spawnEnemy(rng()<.5?"brute":"dart",{elite:true});
     if(e){ banner("⭐ ELITE INBOUND","Crack it open for a chest!");
            burst(e.x,e.y,24,"#fbbf24",220,.6,4); }
@@ -3789,7 +3823,7 @@ function killEnemy(e){
       color:tier?"#fde68a":e.color});
     burst(e.x,e.y,[4,12,18,30][tier],"#fff7ed",[200,300,360,460][tier],.35,3.4); }
   if(e.boss) hitstop(.05); else if(e.fusionTier>0) hitstop(.035); /* v29: elite kills no hitstop */
-  dropGem(e.x,e.y,e.xp*(G.hordeT>0?2:1));  /* v14 horde: double XP */
+  dropGem(e.x,e.y,e.xp*(G.hordeT>0?2:1)*(1+Math.min(.35,Math.max(0,G.t-150)/380))); /* v40 mid XP */
   /* v22 item drops: elites/fusions/bosses often, normals rarely,
      pity timer guarantees one roughly every ~35s of killing. */
   if(e.boss) dropItem(e.x,e.y);
@@ -5381,12 +5415,19 @@ async function lbRender(elId, meAt, daily){
                     : "?limit=50";
     const data = await lbFetch("/api/scores"+q);
     lbCache = data.scores || [];
+    if(daily && G && G.dailyDate===daily) showDailyRank(lbCache); /* v40 */
     const el2 = $(elId); if(el2)
       el2.innerHTML = `<h3>${title}</h3>` + lbTableHTML(lbCache, meAt);
   }catch(e){
     const el2 = $(elId); if(el2)
       el2.innerHTML = `<h3>${title}</h3><div class="empty">${t("lb.offline")}</div>`;
   }
+}
+function showDailyRank(scores, knownRank){ /* v40 */
+  const el = $("dailyrank"); if(!el || !G || !G.dailyDate) return;
+  const mine = Math.floor(G.score);
+  const rank = knownRank || (1 + (scores||[]).filter(e=>(+e.score||0)>mine).length);
+  el.textContent = t("result.dailyRank",{rank,total:Math.max((scores||[]).length,rank)});
 }
 async function lbSubmit(){
   const input = $("lbname");
@@ -5404,6 +5445,7 @@ async function lbSubmit(){
     const data = await lbFetch("/api/scores", { method:"POST",
       headers:{"content-type":"application/json"}, body:JSON.stringify(payload) });
     lbSubmittedRun = G;
+    if(G.dailyDate) showDailyRank(data.scores||[], data.rank); /* v40 */
     if(feed) feed.textContent = t("lb.submitted",{rank:data.rank||"100+"});
     const mine = (data.scores||[]).find(e=>e.name===name && e.score===payload.score);
     const box = $("lbresult");
@@ -5476,10 +5518,10 @@ function showMenu(keepScroll, anchorOnclick){
       <h1>${t("menu.h1")}</h1>
       <span class="tagline">${t("menu.tag")}</span>
     </div><div class="coverart" aria-hidden="true">
-      <img class="cfuseB" src="assets/fused2.webp?v=39" alt="">
-      <img class="cship" src="assets/player.webp?v=39" alt="">
-      <img class="cfuseA" src="assets/fused1.webp?v=39" alt="">
-      <img class="cdrone" src="assets/drone.webp?v=39" alt="">
+      <img class="cfuseB" src="assets/fused2.webp?v=40" alt="">
+      <img class="cship" src="assets/player.webp?v=40" alt="">
+      <img class="cfuseA" src="assets/fused1.webp?v=40" alt="">
+      <img class="cdrone" src="assets/drone.webp?v=40" alt="">
     </div></div>
     <div class="rotatehint"><span class="ricon">📱</span><span>${t("menu.rotate")}</span></div>
     ${(()=>{ const sv=loadRunSave(); return sv?`<div class="row continuerow"><button class="btn" onclick="continueRun()">${t("menu.continue")}</button>
@@ -5656,13 +5698,16 @@ function drawResultShip(){
 function resultHTML(title, sub){
   const prevBest = {...meta.best};
   const earned = finalizeRun();
-  return `<div class="overlay"><div class="sheet">
+  return `<div class="overlay"><div class="sheet result-sheet">
     <div class="logo">${t("result.logo")}</div>
     <h2>${title}</h2><p class="sub">${sub}</p>
     ${G.dailyDate?`<p class="sub"><b>${t("result.daily",{date:G.dailyDate})}</b></p>`:""}
     ${G.seedCode?`<p class="sub"><b>${t("result.seed",{code:G.seedCode})}</b>
       <button class="btn ghost" onclick="copySeed()">${t("result.seedCopy")}</button></p>`:""}
     ${ghostSavedNote?`<p class="sub">${t("result.ghost")}</p>`:""}
+    <div class="againrow"><button class="btn againbtn" onclick="startGame(${G.dailyDate?"'daily'":G.seedCode?`'seed:${G.seedCode}'`:""})">${t("result.again")}</button>
+      <button class="btn ghost" onclick="toMenu()">${t("result.spend")}</button></div>
+    <div id="dailyrank"></div>
     ${resultTrioHTML(prevBest)}
     <div class="result-grid">
       <div class="cell"><b>${fmtTime(G.t)}</b><small>${t("result.survived")}</small></div>
@@ -5681,9 +5726,7 @@ function resultHTML(title, sub){
       <button class="btn" onclick="lbSubmit()">${t("lb.submit")}</button></div>
     <div class="feed" id="lbfeed"></div>
     <div class="lb" id="lbresult"></div>
-    <div class="row"><button class="btn" onclick="startGame(${G.dailyDate?"'daily'":G.seedCode?`'seed:${G.seedCode}'`:""})">${t("result.again")}</button>
-      <button class="btn ghost" onclick="toMenu()">${t("result.spend")}</button>
-      <button class="btn ghost" onclick="shareScore()">${t("result.copy")}</button>
+    <div class="row"><button class="btn ghost" onclick="shareScore()">${t("result.copy")}</button>
       <button class="btn ghost" onclick="shareCardImage()">${t("result.shareCard")}</button>
       <button class="btn ghost" onclick="renderStems()">${t("result.stemsPlay")}</button></div>
     <div class="feed" id="stemfeed"></div><div id="stembox"></div>
@@ -6226,7 +6269,7 @@ for(const name of ["player","drone","dart","brute","spitter","sniper","mortar","
   const img = new Image();
   img.onload = ()=>{ SPRITES[name]=img; assetsReady++; };
   img.onerror = ()=>{ noteError("img", name+" failed"); };
-  img.src = "assets/"+name+".webp?v=39";
+  img.src = "assets/"+name+".webp?v=40";
 }
 function drawSprite(img, x, y, size, ang, alpha){
   if(!img) return false;
@@ -8966,8 +9009,13 @@ function render(){
   const pointer = (wx,wy,icon)=>{
     const sx = (wx-cam.x)*VIEW_SCALE+VW/2, sy = (wy-cam.y)*VIEW_SCALE+VH/2; /* v31 */
     if(sx>40&&sx<VW-40&&sy>40&&sy<VH-40) return;
-    let cx = clamp(sx,44,VW-44), cy = clamp(sy,64,VH-44);
+    let cx = clamp(sx,44,VW-44), cy = clamp(sy,VH<520?152:208,VH-78); /* v40 below HUD rows */
     if(cx>VW-140 && cy<215) cy = 215;   // keep clear of buttons + radar
+    if(cx>VW-150 && cy>VH-175) cy = VH-175; /* v40: clear of dash */
+    if(cx<400 && cy>VH-96) cy = VH-96;      /* v40: clear of diag/buildbar */
+    for(const q of pointerPlaced) /* v40: pointers never stack */
+      if(Math.abs(q[0]-cx)<96 && Math.abs(q[1]-cy)<44) cy += (cy<VH/2?48:-48);
+    pointerPlaced.push([cx,cy]);
     const d = Math.round(Math.hypot(wx-G.p.x,wy-G.p.y)/10)*10;
     ctx.save(); ctx.textAlign = "center";
     ctx.shadowColor = "#fbbf24"; ctx.shadowBlur = 14*SHADOW;
@@ -8981,6 +9029,7 @@ function render(){
     ctx.fillText(d+"m",cx,cy+20);
     ctx.restore();
   };
+  const pointerPlaced = []; /* v40 */
   if(mode==="playing"){
     for(const c of G.chests) pointer(c.x,c.y,"CHEST");
     for(const c of (G.cores||[])) pointer(c.x,c.y,"CORE");
