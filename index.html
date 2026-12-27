@@ -76,12 +76,12 @@
           font-weight:900;letter-spacing:.06em;color:var(--gold);text-shadow:0 0 26px rgba(251,191,36,.55),0 3px 0 #000;
           opacity:0;transition:opacity .25s;pointer-events:none}
   #banner small{display:block;font-size:clamp(13px,2.4vw,18px);color:var(--txt);letter-spacing:.14em;margin-top:4px}
-  #hint{position:absolute;left:50%;bottom:calc(18% + env(safe-area-inset-bottom));
+  #hint{position:absolute;left:50%;bottom:calc(15% + env(safe-area-inset-bottom));
         transform:translateX(-50%);max-width:88vw;text-align:center;
         background:rgba(5,10,28,.82);border:1.5px solid rgba(53,230,255,.55);
         color:var(--txt);font-size:15px;font-weight:800;letter-spacing:.04em;
-        padding:9px 18px;border-radius:99px;opacity:0;transition:opacity .3s;
-        pointer-events:none;z-index:5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        padding:7px 16px;border-radius:99px;opacity:0;transition:opacity .3s;
+        pointer-events:none;z-index:5;white-space:normal;line-height:1.35}
   #bossbar{position:absolute;top:158px;left:50%;transform:translateX(-50%);width:min(560px,86vw);text-align:center}
   #bossname{font-weight:900;letter-spacing:.18em;font-size:13px;color:var(--red);text-shadow:0 1px 4px #000}
   #bosswrap{height:12px;margin-top:4px;border:1px solid rgba(251,113,133,.6);border-radius:99px;
@@ -402,6 +402,54 @@
     background:rgba(2,6,23,.7);color:#e0f2fe;padding:8px 12px;font-size:16px;text-transform:uppercase}
   body.cb .card{border-width:2px}
   #stembox audio{width:min(92vw,420px);display:block;margin:8px auto}
+  /* v37 cover hero: ship + fusion forms collage right, title left.
+     Art is pointer-events:none and lives in the header band only,
+     so Start/daily/seed below stay clear (v36 first screen). */
+  .hero{display:flex;align-items:center;gap:8px;position:relative}
+  .herotxt{flex:1 1 auto;min-width:0;z-index:2}
+  .tagline{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:99px;
+    border:1.5px solid rgba(232,121,249,.75);background:rgba(232,121,249,.14);
+    color:#f5d0fe;font-weight:900;font-size:clamp(12px,2.6vw,15px);letter-spacing:.03em;
+    box-shadow:0 0 18px rgba(232,121,249,.35)}
+  .coverart{flex:0 0 clamp(150px,34vw,320px);height:clamp(120px,26dvh,205px);
+    position:relative;pointer-events:none;z-index:1}
+  .coverart::before{content:"";position:absolute;inset:4% 6%;border-radius:50%;
+    background:radial-gradient(circle,rgba(56,189,248,.34),rgba(232,121,249,.16) 55%,transparent 72%)}
+  .coverart::after{content:"";position:absolute;inset:10% 14%;border-radius:50%;
+    border:2px dashed rgba(232,121,249,.55);animation:coverspin 26s linear infinite}
+  @keyframes coverspin{to{transform:rotate(360deg)}}
+  @keyframes coverfloat{0%,100%{transform:translateY(-4px) rotate(-3deg)}
+    50%{transform:translateY(5px) rotate(2deg)}}
+  .coverart img{position:absolute;object-fit:contain;
+    filter:drop-shadow(0 10px 22px rgba(0,0,0,.65)) drop-shadow(0 0 16px rgba(56,189,248,.45))}
+  .coverart .cship{width:60%;left:20%;top:0;z-index:3;animation:coverfloat 4.6s ease-in-out infinite}
+  .coverart .cfuseA{width:46%;left:-2%;bottom:-4%;z-index:2;
+    filter:drop-shadow(0 8px 18px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(232,121,249,.6))}
+  .coverart .cfuseB{width:42%;right:-2%;top:-6%;z-index:2;
+    filter:drop-shadow(0 8px 18px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(251,191,36,.55))}
+  .coverart .cdrone{width:26%;right:4%;bottom:2%;z-index:4;opacity:.95}
+  @media(orientation:landscape) and (max-height:500px){
+    .coverart{flex-basis:clamp(190px,30vw,270px);height:104px}
+    .tagline{margin-top:5px;padding:3px 10px;font-size:12px}
+    .hero h1{font-size:clamp(23px,6.4dvh,34px)}
+  }
+  @media(orientation:portrait) and (max-width:680px){
+    .coverart{flex-basis:122px;height:142px}
+    .hero .logo{font-size:11.5px;white-space:nowrap}
+    .hero h1{font-size:clamp(24px,7vw,29px)}
+    .tagline{font-size:11.5px;padding:4px 9px}
+  }
+
+  /* v38: iOS long-press magnifier/selection must never appear on any
+     overlay (user screenshot: magnifier duplicated the preview pill).
+     Only real inputs + build code stay selectable. */
+  .overlay,.overlay *,.card,.card *,.btn,button,summary{
+    -webkit-user-select:none!important;user-select:none!important;
+    -webkit-touch-callout:none!important;-webkit-user-drag:none!important}
+  .overlay img,.overlay svg,.overlay canvas{pointer-events:none!important}
+  .overlay input,.overlay textarea,#buildcode{
+    -webkit-user-select:text!important;user-select:text!important;
+    -webkit-touch-callout:default!important}
 </style>
 </head>
 <body>
@@ -443,7 +491,7 @@
 </div>
 
 <div id="screen"></div>
-<div id="diag">v36 booting…</div>
+<div id="diag">v39 booting…</div>
 
 <script>
 "use strict";
@@ -527,7 +575,7 @@ const expK = (rate,dt)=>1-Math.exp(-rate*dt);
    stopped, frozen canvas). This tiny readout + first-error capture
    means one screenshot identifies the failure: if the frame counter
    stops, the loop died; the error line says why. Remove once fixed. */
-const BUILD = "v36";
+const BUILD = "v39";
 let frameCount = 0, lastError = "", diagAt = 0;
 function noteError(where, err){
   const msg = (err && (err.message||err)) + "";
@@ -543,9 +591,21 @@ window.addEventListener("unhandledrejection", e=>noteError("promise", e.reason))
    (The build code in the result sheet stays copyable on purpose.) */
 for(const ev of ["contextmenu","selectstart","dragstart","gesturestart"])
   document.addEventListener(ev, e=>{
-    if(e.target && e.target.id==="buildcode") return;
+    const t=e.target;
+    if(t && (t.id==="buildcode" || t.tagName==="INPUT" || t.tagName==="TEXTAREA")) return;
     e.preventDefault();
   }, {passive:false});
+/* v38: if iOS still forms a selection on long-press, wipe it instantly
+   (inputs/buildcode excluded) so the magnifier has nothing to show. */
+document.addEventListener("selectionchange", ()=>{
+  const a=document.activeElement;
+  if(a && (a.tagName==="INPUT" || a.tagName==="TEXTAREA")) return;
+  const sel=window.getSelection && window.getSelection();
+  if(sel && !sel.isCollapsed){
+    const n=sel.anchorNode, el=n&&(n.nodeType===1?n:n.parentElement);
+    if(el && el.id!=="buildcode" && !el.closest("#buildcode")) sel.removeAllRanges();
+  }
+});
 /* v20 ROOT FIX — multi-channel tap for every overlay/HUD button.
    All screens used inline onclick only; iOS Safari can swallow the
    synthetic click (scroll gesture on pan-y sheet, second finger down
@@ -652,6 +712,8 @@ function updateDiag(force){
       : typeof AC==="undefined"||!AC ? "off"
       : AC.state!=="running" ? AC.state
       : "on L"+(typeof music!=="undefined"?music.layers:0)
+        +" I"+(typeof music!=="undefined"?music.intensity.toFixed(2):0)
+        +" "+(typeof music!=="undefined"?("E"+(music.stem.combat?"C":"-")+(music.stem.climax?"X":"-")):"")
         +" th"+(typeof music!=="undefined"?music.theme:0)) +
     (lastError ? "\n⚠ " + lastError : "");
 }
@@ -866,13 +928,14 @@ Object.assign(I18N.de,{"menu.daily":"📅 Tägliche Herausforderung","menu.daily
 Object.assign(I18N.pt,{"menu.daily":"📅 Desafio diário","menu.dailySub":"Hoje todos com a mesma semente UTC ({date}) — mesma horda, mesmos drafts. Bora pro ranking diário!","lb.daily":"📅 Ranking diário · {date}","result.daily":"📅 DIÁRIO {date}","result.shareCard":"🖼️ Cartão de partilha","result.shareCardDone":"🖼️ Cartão pronto — pressiona e segura para guardar, ou partilha.","codex.bossForms":"☠ Formas de fusão do boss — o que come decide o que vira","bossform.siege":"COLOSSO DE CERCO","bossform.siegeDesc":"Comeu artilharia: salvas de morteiro em ti, mais blindagem, mais lento.","bossform.stalker":"CAÇADOR DO VAZIO","bossform.stalkerDesc":"Comeu caçadores: mais rápido, investida dupla longa, asas-lâmina.","bossform.hive":"TIRANO COLMEIA","bossform.hiveDesc":"Comeu criadores: invoca mais rápido e cura a horda.","bossform.banner":"🧬 BOSS FUNDIDO → {name} ×{n}","bossform.sub":"Comeu {k} lacaios — {desc}"});
 
 /* v33 evolution tree + ghost + seed code + stems + accessibility (8 languages) */
-Object.assign(I18N.en,{"evo.next":"🧬 Take {left} → fuse {icon} {name}","evo.ready":"🧬 Materials ready — this pick fuses {icon} {name}!","evo.tree":"🧬 Fusion evolution tree — materials → ship form","evo.owned":"Unlocked","evo.locked":"Not yet","menu.seed":"🎲 Seed challenge","menu.seedPh":"Seed code e.g. SR-ABC123","menu.seedGo":"▶ Play this seed","menu.seedSub":"Same seed = same swarm + same drafts. Challenge a friend to beat your score on your seed!","result.seed":"🎲 Seed {code}","result.seedCopy":"📋 Copy seed","result.seedCopied":"Seed copied — send it to a friend!","menu.ghost":"👻 Ghost rival","menu.ghostOn":"On","menu.ghostOff":"Off","result.ghost":"👻 Ghost saved — it will race you next run","result.stems":"🎵 Run BGM","result.stemsPlay":"▶ Render & play this run's BGM","result.stemsDl":"⬇ Download WAV","result.stemsBusy":"Rendering…","result.stemsDone":"🎵 BGM ready — play or download it","a11y.title":"♿ Accessibility","a11y.cb":"Colorblind shapes","a11y.shake":"Screen shake","a11y.flash":"Flash intensity","a11y.on":"On","a11y.off":"Off","a11y.full":"Full","a11y.half":"Half","a11y.zero":"Off","menu.howto":"ℹ️ How to play — tap to expand"});
-Object.assign(I18N.zh,{"evo.next":"🧬 再拿 {left} → 融合成 {icon} {name}","evo.ready":"🧬 材料已凑齐——选它就融合 {icon} {name}！","evo.tree":"🧬 融合进化树——材料 → 战机形态","evo.owned":"已解锁","evo.locked":"未解锁","menu.seed":"🎲 种子挑战","menu.seedPh":"种子码 如 SR-ABC123","menu.seedGo":"▶ 打这个种子","menu.seedSub":"同一种子 = 同样的怪潮 + 同样的选卡。把种子发给朋友，比谁分高！","result.seed":"🎲 本局种子 {code}","result.seedCopy":"📋 复制种子","result.seedCopied":"种子已复制——发给朋友挑战吧！","menu.ghost":"👻 幽灵对手","menu.ghostOn":"开","menu.ghostOff":"关","result.ghost":"👻 幽灵已保存——下一局它会同场跟你跑","result.stems":"🎵 本局 BGM","result.stemsPlay":"▶ 渲染并播放本局 BGM","result.stemsDl":"⬇ 下载 WAV","result.stemsBusy":"渲染中…","result.stemsDone":"🎵 BGM 好了——播放或下载","a11y.title":"♿ 无障碍","a11y.cb":"色盲形状标记","a11y.shake":"震屏强度","a11y.flash":"闪光强度","a11y.on":"开","a11y.off":"关","a11y.full":"全","a11y.half":"半","a11y.zero":"关","menu.howto":"ℹ️ 玩法介绍 — 点开看"});
-Object.assign(I18N.ja,{"evo.next":"🧬 あと {left} → {icon} {name} に融合","evo.ready":"🧬 素材が揃った — 選べば {icon} {name} に融合！","evo.tree":"🧬 融合進化ツリー — 素材 → 機体形態","evo.owned":"解放済み","evo.locked":"未解放","menu.seed":"🎲 シードチャレンジ","menu.seedPh":"シードコード 例 SR-ABC123","menu.seedGo":"▶ このシードでプレイ","menu.seedSub":"同じシード＝同じ群れ＋同じドラフト。友達に送ってスコア勝負！","result.seed":"🎲 シード {code}","result.seedCopy":"📋 シードをコピー","result.seedCopied":"コピー完了 — 友達に送ろう！","menu.ghost":"👻 ゴースト対戦","menu.ghostOn":"オン","menu.ghostOff":"オフ","result.ghost":"👻 ゴースト保存 — 次のランで一緒に走る","result.stems":"🎵 ランBGM","result.stemsPlay":"▶ このランのBGMを再生","result.stemsDl":"⬇ WAVダウンロード","result.stemsBusy":"レンダリング中…","result.stemsDone":"🎵 BGM完成 — 再生かダウンロード","a11y.title":"♿ アクセシビリティ","a11y.cb":"色覚形状マーカー","a11y.shake":"画面の揺れ","a11y.flash":"フラッシュ強度","a11y.on":"オン","a11y.off":"オフ","a11y.full":"強","a11y.half":"中","a11y.zero":"オフ","menu.howto":"ℹ️ 遊び方 — タップで展開"});
-Object.assign(I18N.ko,{"evo.next":"🧬 {left} 더 → {icon} {name} 융합","evo.ready":"🧬 재료 완성 — 고르면 {icon} {name} 융합!","evo.tree":"🧬 융합 진화 트리 — 재료 → 기체 형태","evo.owned":"해금됨","evo.locked":"미해금","menu.seed":"🎲 시드 챌린지","menu.seedPh":"시드 코드 예 SR-ABC123","menu.seedGo":"▶ 이 시드로 플레이","menu.seedSub":"같은 시드 = 같은 무리 + 같은 드래프트. 친구에게 보내 점수 대결!","result.seed":"🎲 시드 {code}","result.seedCopy":"📋 시드 복사","result.seedCopied":"복사 완료 — 친구에게 보내세요!","menu.ghost":"👻 고스트 라이벌","menu.ghostOn":"켜짐","menu.ghostOff":"꺼짐","result.ghost":"👻 고스트 저장 — 다음 게임에서 함께 달립니다","result.stems":"🎵 이번 게임 BGM","result.stemsPlay":"▶ 이번 게임 BGM 렌더·재생","result.stemsDl":"⬇ WAV 다운로드","result.stemsBusy":"렌더링 중…","result.stemsDone":"🎵 BGM 완성 — 재생하거나 다운로드","a11y.title":"♿ 접근성","a11y.cb":"색각 모양 표시","a11y.shake":"화면 흔들림","a11y.flash":"플래시 강도","a11y.on":"켜짐","a11y.off":"꺼짐","a11y.full":"강","a11y.half":"중","a11y.zero":"꺼짐","menu.howto":"ℹ️ 플레이 방법 — 눌러서 펼치기"});
-Object.assign(I18N.es,{"evo.next":"🧬 Toma {left} → fusiona {icon} {name}","evo.ready":"🧬 ¡Materiales listos: esta elección fusiona {icon} {name}!","evo.tree":"🧬 Árbol de evolución — materiales → forma","evo.owned":"Desbloqueado","evo.locked":"Aún no","menu.seed":"🎲 Desafío de semilla","menu.seedPh":"Código semilla ej. SR-ABC123","menu.seedGo":"▶ Jugar esta semilla","menu.seedSub":"Misma semilla = misma horda + mismos borradores. ¡Reta a un amigo!","result.seed":"🎲 Semilla {code}","result.seedCopy":"📋 Copiar semilla","result.seedCopied":"Semilla copiada — ¡envíala a un amigo!","menu.ghost":"👻 Rival fantasma","menu.ghostOn":"Sí","menu.ghostOff":"No","result.ghost":"👻 Fantasma guardado — correrá contigo la próxima","result.stems":"🎵 BGM de la partida","result.stemsPlay":"▶ Renderizar y reproducir el BGM","result.stemsDl":"⬇ Descargar WAV","result.stemsBusy":"Renderizando…","result.stemsDone":"🎵 BGM listo — reprodúcelo o descárgalo","a11y.title":"♿ Accesibilidad","a11y.cb":"Formas para daltonismo","a11y.shake":"Sacudida de pantalla","a11y.flash":"Intensidad de destellos","a11y.on":"Sí","a11y.off":"No","a11y.full":"Total","a11y.half":"Media","a11y.zero":"No","menu.howto":"ℹ️ Cómo jugar — toca para expandir"});
-Object.assign(I18N.fr,{"evo.next":"🧬 Encore {left} → fusion {icon} {name}","evo.ready":"🧬 Matériaux prêts — ce choix fusionne {icon} {name} !","evo.tree":"🧬 Arbre d'évolution — matériaux → forme","evo.owned":"Débloqué","evo.locked":"Pas encore","menu.seed":"🎲 Défi graine","menu.seedPh":"Code graine ex. SR-ABC123","menu.seedGo":"▶ Jouer cette graine","menu.seedSub":"Même graine = même nuée + mêmes choix. Défie un ami !","result.seed":"🎲 Graine {code}","result.seedCopy":"📋 Copier la graine","result.seedCopied":"Graine copiée — envoie-la à un ami !","menu.ghost":"👻 Rival fantôme","menu.ghostOn":"Oui","menu.ghostOff":"Non","result.ghost":"👻 Fantôme enregistré — il courra avec toi","result.stems":"🎵 BGM de la partie","result.stemsPlay":"▶ Rendre et jouer le BGM","result.stemsDl":"⬇ Télécharger WAV","result.stemsBusy":"Rendu en cours…","result.stemsDone":"🎵 BGM prêt — joue-le ou télécharge-le","a11y.title":"♿ Accessibilité","a11y.cb":"Formes daltonisme","a11y.shake":"Secousse d'écran","a11y.flash":"Intensité des flashs","a11y.on":"Oui","a11y.off":"Non","a11y.full":"Plein","a11y.half":"Moitié","a11y.zero":"Non","menu.howto":"ℹ️ Comment jouer — touche pour déplier"});
-Object.assign(I18N.de,{"evo.next":"🧬 Noch {left} → Fusion {icon} {name}","evo.ready":"🧬 Materialien bereit — diese Wahl fusioniert {icon} {name}!","evo.tree":"🧬 Fusions-Evolutionsbaum — Materialien → Form","evo.owned":"Freigeschaltet","evo.locked":"Noch nicht","menu.seed":"🎲 Seed-Herausforderung","menu.seedPh":"Seed-Code z. B. SR-ABC123","menu.seedGo":"▶ Diesen Seed spielen","menu.seedSub":"Gleicher Seed = gleicher Schwarm + gleiche Drafts. Fordere einen Freund heraus!","result.seed":"🎲 Seed {code}","result.seedCopy":"📋 Seed kopieren","result.seedCopied":"Seed kopiert — schick ihn einem Freund!","menu.ghost":"👻 Geist-Rivale","menu.ghostOn":"An","menu.ghostOff":"Aus","result.ghost":"👻 Geist gespeichert — er läuft nächstes Mal mit","result.stems":"🎵 Lauf-BGM","result.stemsPlay":"▶ BGM rendern & abspielen","result.stemsDl":"⬇ WAV herunterladen","result.stemsBusy":"Rendern…","result.stemsDone":"🎵 BGM fertig — abspielen oder herunterladen","a11y.title":"♿ Barrierefreiheit","a11y.cb":"Farbenblind-Formen","a11y.shake":"Bildschirmwackeln","a11y.flash":"Blitzintensität","a11y.on":"An","a11y.off":"Aus","a11y.full":"Voll","a11y.half":"Halb","a11y.zero":"Aus","menu.howto":"ℹ️ Spielanleitung — tippen zum Aufklappen"});
+Object.assign(I18N.en,{"menu.tag":"🧬 Monsters fuse. You fuse. Even the Boss fuses.","evo.next":"🧬 Take {left} → fuse {icon} {name}","evo.ready":"🧬 Materials ready — this pick fuses {icon} {name}!","evo.tree":"🧬 Fusion evolution tree — materials → ship form","evo.owned":"Unlocked","evo.locked":"Not yet","menu.seed":"🎲 Seed challenge","menu.seedPh":"Seed code e.g. SR-ABC123","menu.seedGo":"▶ Play this seed","menu.seedSub":"Same seed = same swarm + same drafts. Challenge a friend to beat your score on your seed!","result.seed":"🎲 Seed {code}","result.seedCopy":"📋 Copy seed","result.seedCopied":"Seed copied — send it to a friend!","menu.ghost":"👻 Ghost rival","menu.ghostOn":"On","menu.ghostOff":"Off","result.ghost":"👻 Ghost saved — it will race you next run","result.stems":"🎵 Run BGM","result.stemsPlay":"▶ Render & play this run's BGM","result.stemsDl":"⬇ Download WAV","result.stemsBusy":"Rendering…","result.stemsDone":"🎵 BGM ready — play or download it","a11y.title":"♿ Accessibility","a11y.cb":"Colorblind shapes","a11y.shake":"Screen shake","a11y.flash":"Flash intensity","a11y.on":"On","a11y.off":"Off","a11y.full":"Full","a11y.half":"Half","a11y.zero":"Off","menu.howto":"ℹ️ How to play — tap to expand"});
+Object.assign(I18N.zh,{"menu.tag":"🧬 怪会融合 · 你也能融合 · Boss 也会融合","evo.next":"🧬 再拿 {left} → 融合成 {icon} {name}","evo.ready":"🧬 材料已凑齐——选它就融合 {icon} {name}！","evo.tree":"🧬 融合进化树——材料 → 战机形态","evo.owned":"已解锁","evo.locked":"未解锁","menu.seed":"🎲 种子挑战","menu.seedPh":"种子码 如 SR-ABC123","menu.seedGo":"▶ 打这个种子","menu.seedSub":"同一种子 = 同样的怪潮 + 同样的选卡。把种子发给朋友，比谁分高！","result.seed":"🎲 本局种子 {code}","result.seedCopy":"📋 复制种子","result.seedCopied":"种子已复制——发给朋友挑战吧！","menu.ghost":"👻 幽灵对手","menu.ghostOn":"开","menu.ghostOff":"关","result.ghost":"👻 幽灵已保存——下一局它会同场跟你跑","result.stems":"🎵 本局 BGM","result.stemsPlay":"▶ 渲染并播放本局 BGM","result.stemsDl":"⬇ 下载 WAV","result.stemsBusy":"渲染中…","result.stemsDone":"🎵 BGM 好了——播放或下载","a11y.title":"♿ 无障碍","a11y.cb":"色盲形状标记","a11y.shake":"震屏强度","a11y.flash":"闪光强度","a11y.on":"开","a11y.off":"关","a11y.full":"全","a11y.half":"半","a11y.zero":"关","menu.howto":"ℹ️ 玩法介绍 — 点开看"});
+Object.assign(I18N.ja,{"menu.tag":"🧬 敵も、君も、Bossまで融合する","evo.next":"🧬 あと {left} → {icon} {name} に融合","evo.ready":"🧬 素材が揃った — 選べば {icon} {name} に融合！","evo.tree":"🧬 融合進化ツリー — 素材 → 機体形態","evo.owned":"解放済み","evo.locked":"未解放","menu.seed":"🎲 シードチャレンジ","menu.seedPh":"シードコード 例 SR-ABC123","menu.seedGo":"▶ このシードでプレイ","menu.seedSub":"同じシード＝同じ群れ＋同じドラフト。友達に送ってスコア勝負！","result.seed":"🎲 シード {code}","result.seedCopy":"📋 シードをコピー","result.seedCopied":"コピー完了 — 友達に送ろう！","menu.ghost":"👻 ゴースト対戦","menu.ghostOn":"オン","menu.ghostOff":"オフ","result.ghost":"👻 ゴースト保存 — 次のランで一緒に走る","result.stems":"🎵 ランBGM","result.stemsPlay":"▶ このランのBGMを再生","result.stemsDl":"⬇ WAVダウンロード","result.stemsBusy":"レンダリング中…","result.stemsDone":"🎵 BGM完成 — 再生かダウンロード","a11y.title":"♿ アクセシビリティ","a11y.cb":"色覚形状マーカー","a11y.shake":"画面の揺れ","a11y.flash":"フラッシュ強度","a11y.on":"オン","a11y.off":"オフ","a11y.full":"強","a11y.half":"中","a11y.zero":"オフ","menu.howto":"ℹ️ 遊び方 — タップで展開"});
+Object.assign(I18N.ko,{"menu.tag":"🧬 적도, 너도, 보스까지 융합한다","evo.next":"🧬 {left} 더 → {icon} {name} 융합","evo.ready":"🧬 재료 완성 — 고르면 {icon} {name} 융합!","evo.tree":"🧬 융합 진화 트리 — 재료 → 기체 형태","evo.owned":"해금됨","evo.locked":"미해금","menu.seed":"🎲 시드 챌린지","menu.seedPh":"시드 코드 예 SR-ABC123","menu.seedGo":"▶ 이 시드로 플레이","menu.seedSub":"같은 시드 = 같은 무리 + 같은 드래프트. 친구에게 보내 점수 대결!","result.seed":"🎲 시드 {code}","result.seedCopy":"📋 시드 복사","result.seedCopied":"복사 완료 — 친구에게 보내세요!","menu.ghost":"👻 고스트 라이벌","menu.ghostOn":"켜짐","menu.ghostOff":"꺼짐","result.ghost":"👻 고스트 저장 — 다음 게임에서 함께 달립니다","result.stems":"🎵 이번 게임 BGM","result.stemsPlay":"▶ 이번 게임 BGM 렌더·재생","result.stemsDl":"⬇ WAV 다운로드","result.stemsBusy":"렌더링 중…","result.stemsDone":"🎵 BGM 완성 — 재생하거나 다운로드","a11y.title":"♿ 접근성","a11y.cb":"색각 모양 표시","a11y.shake":"화면 흔들림","a11y.flash":"플래시 강도","a11y.on":"켜짐","a11y.off":"꺼짐","a11y.full":"강","a11y.half":"중","a11y.zero":"꺼짐","menu.howto":"ℹ️ 플레이 방법 — 눌러서 펼치기"});
+Object.assign(I18N.es,{"menu.tag":"🧬 Ellos se fusionan. Tú también. Hasta el jefe.","evo.next":"🧬 Toma {left} → fusiona {icon} {name}","evo.ready":"🧬 ¡Materiales listos: esta elección fusiona {icon} {name}!","evo.tree":"🧬 Árbol de evolución — materiales → forma","evo.owned":"Desbloqueado","evo.locked":"Aún no","menu.seed":"🎲 Desafío de semilla","menu.seedPh":"Código semilla ej. SR-ABC123","menu.seedGo":"▶ Jugar esta semilla","menu.seedSub":"Misma semilla = misma horda + mismos borradores. ¡Reta a un amigo!","result.seed":"🎲 Semilla {code}","result.seedCopy":"📋 Copiar semilla","result.seedCopied":"Semilla copiada — ¡envíala a un amigo!","menu.ghost":"👻 Rival fantasma","menu.ghostOn":"Sí","menu.ghostOff":"No","result.ghost":"👻 Fantasma guardado — correrá contigo la próxima","result.stems":"🎵 BGM de la partida","result.stemsPlay":"▶ Renderizar y reproducir el BGM","result.stemsDl":"⬇ Descargar WAV","result.stemsBusy":"Renderizando…","result.stemsDone":"🎵 BGM listo — reprodúcelo o descárgalo","a11y.title":"♿ Accesibilidad","a11y.cb":"Formas para daltonismo","a11y.shake":"Sacudida de pantalla","a11y.flash":"Intensidad de destellos","a11y.on":"Sí","a11y.off":"No","a11y.full":"Total","a11y.half":"Media","a11y.zero":"No","menu.howto":"ℹ️ Cómo jugar — toca para expandir"});
+Object.assign(I18N.fr,{"menu.tag":"🧬 Ils fusionnent. Toi aussi. Même le boss.","evo.next":"🧬 Encore {left} → fusion {icon} {name}","evo.ready":"🧬 Matériaux prêts — ce choix fusionne {icon} {name} !","evo.tree":"🧬 Arbre d'évolution — matériaux → forme","evo.owned":"Débloqué","evo.locked":"Pas encore","menu.seed":"🎲 Défi graine","menu.seedPh":"Code graine ex. SR-ABC123","menu.seedGo":"▶ Jouer cette graine","menu.seedSub":"Même graine = même nuée + mêmes choix. Défie un ami !","result.seed":"🎲 Graine {code}","result.seedCopy":"📋 Copier la graine","result.seedCopied":"Graine copiée — envoie-la à un ami !","menu.ghost":"👻 Rival fantôme","menu.ghostOn":"Oui","menu.ghostOff":"Non","result.ghost":"👻 Fantôme enregistré — il courra avec toi","result.stems":"🎵 BGM de la partie","result.stemsPlay":"▶ Rendre et jouer le BGM","result.stemsDl":"⬇ Télécharger WAV","result.stemsBusy":"Rendu en cours…","result.stemsDone":"🎵 BGM prêt — joue-le ou télécharge-le","a11y.title":"♿ Accessibilité","a11y.cb":"Formes daltonisme","a11y.shake":"Secousse d'écran","a11y.flash":"Intensité des flashs","a11y.on":"Oui","a11y.off":"Non","a11y.full":"Plein","a11y.half":"Moitié","a11y.zero":"Non","menu.howto":"ℹ️ Comment jouer — touche pour déplier"});
+Object.assign(I18N.de,{"menu.tag":"🧬 Sie fusionieren. Du auch. Sogar der Boss.","evo.next":"🧬 Noch {left} → Fusion {icon} {name}","evo.ready":"🧬 Materialien bereit — diese Wahl fusioniert {icon} {name}!","evo.tree":"🧬 Fusions-Evolutionsbaum — Materialien → Form","evo.owned":"Freigeschaltet","evo.locked":"Noch nicht","menu.seed":"🎲 Seed-Herausforderung","menu.seedPh":"Seed-Code z. B. SR-ABC123","menu.seedGo":"▶ Diesen Seed spielen","menu.seedSub":"Gleicher Seed = gleicher Schwarm + gleiche Drafts. Fordere einen Freund heraus!","result.seed":"🎲 Seed {code}","result.seedCopy":"📋 Seed kopieren","result.seedCopied":"Seed kopiert — schick ihn einem Freund!","menu.ghost":"👻 Geist-Rivale","menu.ghostOn":"An","menu.ghostOff":"Aus","result.ghost":"👻 Geist gespeichert — er läuft nächstes Mal mit","result.stems":"🎵 Lauf-BGM","result.stemsPlay":"▶ BGM rendern & abspielen","result.stemsDl":"⬇ WAV herunterladen","result.stemsBusy":"Rendern…","result.stemsDone":"🎵 BGM fertig — abspielen oder herunterladen","a11y.title":"♿ Barrierefreiheit","a11y.cb":"Farbenblind-Formen","a11y.shake":"Bildschirmwackeln","a11y.flash":"Blitzintensität","a11y.on":"An","a11y.off":"Aus","a11y.full":"Voll","a11y.half":"Halb","a11y.zero":"Aus","menu.howto":"ℹ️ Spielanleitung — tippen zum Aufklappen"});
+Object.assign(I18N.pt,{"menu.tag":"🧬 Eles se fundem. Você também. Até o chefão."});
 Object.assign(I18N.pt,{"evo.next":"🧬 Pegue {left} → funde {icon} {name}","evo.ready":"🧬 Materiais prontos — esta escolha funde {icon} {name}!","evo.tree":"🧬 Árvore de evolução — materiais → forma","evo.owned":"Desbloqueado","evo.locked":"Ainda não","menu.seed":"🎲 Desafio de semente","menu.seedPh":"Código semente ex. SR-ABC123","menu.seedGo":"▶ Jogar esta semente","menu.seedSub":"Mesma semente = mesma horda + mesmos drafts. Desafia um amigo!","result.seed":"🎲 Semente {code}","result.seedCopy":"📋 Copiar semente","result.seedCopied":"Semente copiada — envia a um amigo!","menu.ghost":"👻 Rival fantasma","menu.ghostOn":"Sim","menu.ghostOff":"Não","result.ghost":"👻 Fantasma guardado — corre contigo na próxima","result.stems":"🎵 BGM da partida","result.stemsPlay":"▶ Renderizar e tocar o BGM","result.stemsDl":"⬇ Baixar WAV","result.stemsBusy":"Renderizando…","result.stemsDone":"🎵 BGM pronto — toca ou baixa","a11y.title":"♿ Acessibilidade","a11y.cb":"Formas para daltonismo","a11y.shake":"Tremor de tela","a11y.flash":"Intensidade de flashes","a11y.on":"Sim","a11y.off":"Não","a11y.full":"Total","a11y.half":"Metade","a11y.zero":"Não","menu.howto":"ℹ️ Como jogar — toca para expandir"});
 
 function t(key, vars){
@@ -1608,7 +1671,7 @@ const music={theme:0,pending:-1,step:0,nextT:0,intensity:.38,layers:3,timer:null
    stem gains (crossfade, never a track switch or hard layer cut).
    Exit hysteresis: a stem stays up 4-6s after intensity falls
    below its exit line, so draft/breather dips don't chop the mix. */
-const STEM_ENTER={combat:.42,climax:.68}, STEM_EXIT={combat:.34,climax:.58},
+const STEM_ENTER={combat:.30,climax:.60}, STEM_EXIT={combat:.24,climax:.50}, /* v39 perceptible */
       STEM_HOLD={combat:5.5,climax:4.5};
 function musicLayerTargets(I,now,force){
   const st=music.stem;
@@ -1619,7 +1682,7 @@ function musicLayerTargets(I,now,force){
   else if(st.climax&&I>=STEM_EXIT.climax) st.climaxHold=now+STEM_HOLD.climax;
   else if(st.climax&&now>=st.climaxHold) st.climax=false;
   if(st.climax) st.combat=true;              /* climax never plays without combat */
-  st.gain={explore:st.climax?.88:1, combat:st.combat?1:0, climax:st.climax?1:0};
+  st.gain={explore:st.climax?.72:1, combat:st.combat?1.25:0, climax:st.climax?1.9:0}; /* v39 */
   music.layers=1+(st.combat?2:0)+(st.climax?2:0);
   return st.gain;
 }
@@ -1627,7 +1690,7 @@ function musicApplyStems(now){
   if(!stemGain) return;
   const g=music.stem.gain;                    /* ~2-3s audible crossfade */
   for(const k of ["explore","combat","climax"])
-    try{ stemGain[k].gain.setTargetAtTime(g[k],now,.9); }catch(e){}
+    try{ stemGain[k].gain.setTargetAtTime(g[k],now,.55); /* v39 ~1.5s fade */ }catch(e){}
 }
 /* v35 event stingers, in the current theme key, distinct from the
    older signature sfx: fusion = bright rising fifths + shimmer,
@@ -1636,13 +1699,13 @@ function musicStinger(kind){
   if(!AC||meta.muted) return;
   const t=AC.currentTime, th=MUSIC_THEMES[music.theme];
   if(kind==="fusion"){ music.stingers.fusion++;
-    [0,7,12,19,24].forEach((n,i)=>mnote(semi(th.root*4,n),t+i*.055,.55,"triangle",.09,null,sfxGain));
-    mnote(semi(th.root*8,12),t+.28,.7,"sine",.05,null,sfxGain);
+    [0,7,12,19,24].forEach((n,i)=>mnote(semi(th.root*4,n),t+i*.055,.55,"triangle",.14,null,sfxGain)); /* v39 */
+    mnote(semi(th.root*8,12),t+.28,.7,"sine",.08,null,sfxGain); /* v39 */
     mnoise(t+.22,.35,.03,6800,sfxGain);
   } else if(kind==="horde"){ music.stingers.horde++;
     [0,0,3].forEach((n,i)=>{ const at=t+i*.17;
-      mnote(semi(th.root*2,n),at,.34,"sawtooth",.10,null,sfxGain);
-      mnote(semi(th.root*2,n+1),at,.34,"sawtooth",.045,null,sfxGain); });
+      mnote(semi(th.root*2,n),at,.34,"sawtooth",.15,null,sfxGain); /* v39 */
+      mnote(semi(th.root*2,n+1),at,.34,"sawtooth",.07,null,sfxGain); /* v39 */ });
     mnoise(t,.5,.05,900,sfxGain);
   }
 }
@@ -1697,7 +1760,7 @@ function mnoise(t,dur,vol,fc,dest){
 }
 const semi=(root,n)=>root*Math.pow(2,n/12);
 function musicIntensity(){
-  if(typeof G==="undefined"||!G||typeof mode==="undefined"||mode==="menu") return .34;
+  if(typeof G==="undefined"||!G||typeof mode==="undefined"||mode==="menu") return .20; /* v39 menu=explore only */
   if(mode==="over"||mode==="victory") return .18;
   /* v25: time is the main driver — 0-1min base groove, ~2min arp
      joins, ~3min full drive, 4-5min peak; horde/boss/streak push
@@ -1775,7 +1838,7 @@ function musicStep(step,t){
       if(dark) mnoise(t+.05,.22,.05,1100,CO); }
     if(s16%2===1&&!airy) mnoise(t+.012,.03,s16%4===3?.05:.03,7200,CO); /* closed hats */
     if(th.hatO.includes(s16)) mnoise(t,.16,.045,5600,CO);            /* v28 open hat offbeats */
-    mnoise(t,.018,s16%2?.016:.011,9800,CL);            /* v35 16th shaker = climax stem */
+    mnoise(t,.018,s16%2?.03:.022,9800,CL); /* v39 */            /* v35 16th shaker = climax stem */
     if(building){                                  /* snare roll densifies + riser */
       const dens=buildP<.4?4:buildP<.7?2:1;
       if(s16%dens===0) mnoise(t,.05,.03+buildP*.075,1900+buildP*1600,CO);
@@ -1790,8 +1853,8 @@ function musicStep(step,t){
       const dur=airy?spb*3.2:spb*1.7;
       mnote(f,t,dur,dark?"sawtooth":"triangle",(dark?.06:.085)*(.9+Math.random()*.2)*clamp(.45+I*.75,0,1.15),null,EX);
       mnote(f*2,t,dur*.55,"sine",.032,null,EX);    /* sparkle octave */
-      if(phrase) mnote(semi(th.root*4,h-12+4),t,dur*.8,"triangle",.028,null,CL); /* v35 harmony=climax */
-      if(!airy) mnote(f,t+spb*.75,spb*.6,"sine",.02,null,CL); /* v35 dotted echo=climax */
+      if(phrase) mnote(semi(th.root*4,h-12+4),t,dur*.8,"triangle",.045,null,CL); /* v39 */ /* v35 harmony=climax */
+      if(!airy) mnote(f,t+spb*.75,spb*.6,"sine",.032,null,CL); /* v39 */ /* v35 dotted echo=climax */
     }
     if(th.style==="sunpop"&&[0,3,6,8,11,14].includes(s16)){ /* tresillo pluck */
       const n=chord[(s16>>1)%chord.length]+12;
@@ -1806,9 +1869,9 @@ function musicStep(step,t){
   }
   if(s16%2===1){                                   /* v35 synth arp = climax stem */
     const n=chord[(step>>1)%chord.length]+12;
-    mnote(semi(th.root*4,n-12),t,.14,"square",.024,null,CL);
+    mnote(semi(th.root*4,n-12),t,.14,"square",.04,null,CL); /* v39 */
   }
-  if(s16===14 && !building) mnoise(t,.16,.04,3000,CL);  /* v35 fill = climax stem */
+  if(s16===14 && !building) mnoise(t,.16,.06,3000,CL); /* v39 */  /* v35 fill = climax stem */
   if(typeof G!=="undefined"&&G&&G.p&&G.p.hp<G.p.maxHp*.3&&mode==="playing"&&s16%8===0)
     mnote(semi(th.root*2,1),t,.3,"sawtooth",.035,null,CO); /* low-hp tension */
 }
@@ -1890,12 +1953,12 @@ function newRun(){
        dashCd is kept as a derived "seconds until a charge is ready"
        for HUD/compat; swift/phantom only speed the refill. */
     dashCd:0, dashCharges:2, dashChargeMax:2, dashChargeT:0,
-    dashT:0, dashAng:0, iframes:0, hurtFlash:0, volley:0, aegisPulseCd:5, aegisAuraCd:0,
+    dashT:0, dashAng:0, iframes:1.4, hurtFlash:0, volley:0, aegisPulseCd:5, aegisAuraCd:0, /* v37 spawn protection */
     bounce:0, drones:0, droneCd:.6, missiles:0, missileCd:1.4, overload:0, overloadCharge:0,
     lucky:0, shrapnel:0, echo:0, mines:0, mineCd:1, reflect:0, siphon:0,
     secondWind:0, secondWindCd:0, chrono:0, mirage:0, singularity:0, singCd:0,
     hypeEng:0, forkCd:0, trait:null,
-    level:1, xp:0, xpNext:10,
+    level:1, xp:0, xpNext:8, /* v37 first draft lands ~6-9s in */
   };
   G = { p, t:0, kills:0, score:0, shards:0, streak:0, streakT:0, bestStreak:0,
         enemies:[], bolts:[], ebolts:[], gems:[], parts:[], texts:[], chests:[], trails:[], cores:[],
@@ -2611,7 +2674,8 @@ function spawnLogicInner(dt){
   const breathing = (G.breatherT||0)>0;
   if(breathing) G.breatherT -= dt;
   G.spawnCd -= dt;
-  const rate = Math.min(3.5, 1.38 + G.t/138) * (breathing?.22:1); // v31: farther ring, slightly denser feed
+  const openRamp = G.t<4 ? .35 : G.t<9 ? .65 : 1; /* v37 opening beat */
+  const rate = Math.min(3.5, 1.38 + G.t/138) * (breathing?.22:1) * openRamp; // v31
   const batch = Math.min(4, 2 + Math.floor(G.t/70));         // per spawn tick
   const floor = Math.min(36, 11 + G.t/12);                    // v31 keep pressure on big map
   if(G.spawnCd<=0 && G.enemies.length<ENEMY_CAP){
@@ -3703,6 +3767,7 @@ function killEnemy(e){
   if(e.marked>0){ e.marked = 0;
     floatText(e.x,e.y-24,"◆ DETONATE","#fbbf24",16);
     explode(e.x,e.y,150,G.p.dmg*2.6,"#fbbf24",true); }
+  if(G.kills===1) floatText(e.x,e.y-34,"💥 FIRST BLOOD","#fde68a",19); /* v37 */
   G.streak++; G.streakT = 2.5; sfx.kill(G.streak);
   G.bestStreak = Math.max(G.bestStreak, G.streak);
   /* v12 announcer: kill-streak milestones get a crowd callout */
@@ -4740,7 +4805,7 @@ function update(dt){
   for(const g of G.gems){
     g.wob += dt*5;
     const d2 = dist2(g.x,g.y,p.x,p.y);
-    const magR = (G.breatherT>0) ? Math.max(p.magnet,780) : p.magnet; /* v31 breather vacuum, big map */
+    const magR = (G.breatherT>0 || G.t<11) ? Math.max(p.magnet,780) : p.magnet; /* v31 breather / v37 opening vacuum */
     if(d2 < magR*magR || (G.itemFx&&G.itemFx.magnet>0)){
       const d = Math.sqrt(d2)||1, pull = 900*(1-Math.min(d,magR)/magR)+340;
       g.vx += (p.x-g.x)/d*pull*dt*3; g.vy += (p.y-g.y)/d*pull*dt*3;
@@ -5147,13 +5212,13 @@ function chooseCardInner(i){
 }
 
 /* ---------------- screens & flow ---------------- */
-function banner(main, sub, big){
+function banner(main, sub, big, dur){
   const b = $("banner");
   b.className = big ? "big" : "";
   b.innerHTML = dyn(main) + (sub?`<small>${dyn(sub)}</small>`:"");
   b.style.opacity = 1;
   clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(()=>b.style.opacity=0, big?2700:2100);
+  bannerTimer = setTimeout(()=>b.style.opacity=0, dur||(big?2700:2100));
 }
 /* v16 onboarding: one-line contextual hints, each shown once per run
    (booth players learn by doing, not by reading the menu). */
@@ -5164,13 +5229,13 @@ function showHint(key){
   const el=$("hint"); if(!el) return false;
   el.textContent=t("hint."+key); el.style.opacity=1;
   clearTimeout(hintTimer);
-  hintTimer=setTimeout(()=>{ el.style.opacity=0; },3600);
+  hintTimer=setTimeout(()=>{ el.style.opacity=0; },3000);
   return true;
 }
 function updateHints(){
   if(!G || mode!=="playing") return;
-  if(G.t>0.8) showHint("move");
-  if(G.t>16) showHint("dash");
+  if(G.t>0.35) showHint("move");
+  if(G.t>13) showHint("dash");
   if(G.enemies.some(e=>e.fusing)) showHint("fuse");
   if(G.cores && G.cores.length) showHint("core");
 }
@@ -5406,8 +5471,16 @@ function showMenu(keepScroll, anchorOnclick){
   $("hud").classList.add("hidden");
   const b = meta.best;
   $("screen").innerHTML = `<div class="overlay"><div class="sheet">
-    <div class="logo">${t("menu.logo")}</div>
-    <h1>${t("menu.h1")}</h1>
+    <div class="hero"><div class="herotxt">
+      <div class="logo">${t("menu.logo")}</div>
+      <h1>${t("menu.h1")}</h1>
+      <span class="tagline">${t("menu.tag")}</span>
+    </div><div class="coverart" aria-hidden="true">
+      <img class="cfuseB" src="assets/fused2.webp?v=39" alt="">
+      <img class="cship" src="assets/player.webp?v=39" alt="">
+      <img class="cfuseA" src="assets/fused1.webp?v=39" alt="">
+      <img class="cdrone" src="assets/drone.webp?v=39" alt="">
+    </div></div>
     <div class="rotatehint"><span class="ricon">📱</span><span>${t("menu.rotate")}</span></div>
     ${(()=>{ const sv=loadRunSave(); return sv?`<div class="row continuerow"><button class="btn" onclick="continueRun()">${t("menu.continue")}</button>
       <button class="btn ghost" onclick="discardRun()">${t("menu.discard")}</button></div>
@@ -5490,14 +5563,20 @@ function startGame(kind){
   /* Opening wave: a ring of drones already closing in, so second one
      has targets. They are the weak early-scaled kind. */
   withRng(dailyStreams&&dailyStreams.spawn, ()=>{
+    /* v37 opening wave: close enough to pop in the first seconds,
+       fragile so the first kills land fast; outer ring arrives as
+       the second beat. Deterministic under daily/seed streams. */
     for(let i=0;i<10;i++){
-      const a = i/10*TAU + rand(-.18,.18), ring = rand(330,470);
-      spawnEnemy("drone",{x:Math.cos(a)*ring, y:Math.sin(a)*ring});
+      const a = i/10*TAU + rand(-.18,.18);
+      const ring = i<6 ? rand(285,365) : rand(420,520);
+      const e = spawnEnemy("drone",{x:Math.cos(a)*ring, y:Math.sin(a)*ring});
+      if(e){ e.hp = e.maxHp = e.hp*.48; e.xp = 1; e.opening = true; } /* xp1: first draft ~6s, not 3s */
     }
   });
+  /* v37: opening banner is one clean beat, gone in 1.4s; seed lives
+     on the settlement screen, not over the first fight. */
   banner(G.dailyDate ? t("result.daily",{date:G.dailyDate}) : "🌌 SURVIVE",
-         G.dailyDate ? t("menu.dailySub",{date:G.dailyDate})
-                     : t("result.seed",{code:G.seedCode||""})+" · Boss 3:00");
+         "Boss 3:00", false, 1400);
 }
 function toMenu(){ showMenu(); }
 function runShards(){
@@ -6147,7 +6226,7 @@ for(const name of ["player","drone","dart","brute","spitter","sniper","mortar","
   const img = new Image();
   img.onload = ()=>{ SPRITES[name]=img; assetsReady++; };
   img.onerror = ()=>{ noteError("img", name+" failed"); };
-  img.src = "assets/"+name+".webp?v=36";
+  img.src = "assets/"+name+".webp?v=39";
 }
 function drawSprite(img, x, y, size, ang, alpha){
   if(!img) return false;
@@ -8646,7 +8725,12 @@ function render(){
       ctx.strokeStyle = "rgba(52,211,153,.75)"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(p.x,p.y,p.r+9+Math.sin(performance.now()/220)*2,0,TAU); ctx.stroke();
     }
-    if(p.iframes>0 && Math.floor(performance.now()/70)%2===0) ctx.globalAlpha = .45;
+    if(G.t<2.2 && p.iframes>0){ /* v37 spawn shield ring, ship stays solid */
+      ctx.save(); ctx.strokeStyle="rgba(125,211,252,.9)"; ctx.lineWidth=3;
+      ctx.setLineDash([14,9]); ctx.lineDashOffset=-rt*70;
+      ctx.beginPath(); ctx.arc(p.x,p.y,34+Math.sin(rt*6)*2.5,0,TAU); ctx.stroke();
+      ctx.restore();
+    } else if(p.iframes>0 && Math.floor(performance.now()/70)%2===0) ctx.globalAlpha = .45;
     drawShip(p.x,p.y,p.face,0.56*(G.shipPulseT>0?1+.30*Math.sin(Math.PI*(1-G.shipPulseT)):1));
     ctx.globalAlpha = 1;
     { const cg=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,15);
